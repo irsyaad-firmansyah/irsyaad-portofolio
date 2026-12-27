@@ -15,7 +15,6 @@ const projects = defineCollection({
   }),
 });
 
-// Studi kasus
 const work = defineCollection({
   loader: glob({ pattern: '*.md', base: './content/work' }),
   schema: z.object({
@@ -24,7 +23,7 @@ const work = defineCollection({
     tools: z.array(z.string()),
     order: z.number(),
     draft: z.boolean().default(true),
-    references: z.array(z.object({ title: z.string(), url: z.url() })).default([]),
+    references: z.array(z.object({ title: z.string(), url: z.url({ protocol: /^https$/ }) })).default([]),
   }),
 });
 

@@ -1,6 +1,7 @@
 ---
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import '../styles/global.css';
+import themeScript from '../theme-script.js?raw';
 import Header from '../components/Header.astro';
 import { url } from '../site';
 import { getProfile } from '../lib/profile';
@@ -9,11 +10,12 @@ interface Props {
   title: string;
   description: string;
   og: string; // "index" -> /og/index.png
+  home?: boolean;
   noindex?: boolean;
 }
 
-const { title, description, og, noindex = false } = Astro.props;
-const profile = getProfile();
+const { title, description, og, home = false, noindex = false } = Astro.props;
+const { fields } = getProfile();
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(url(`og/${og}.png`), Astro.site);
 ---
@@ -28,7 +30,6 @@ const ogImage = new URL(url(`og/${og}.png`), Astro.site);
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
-    <meta name="theme-color" content="#ffffff" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -41,28 +42,20 @@ const ogImage = new URL(url(`og/${og}.png`), Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <!-- Elemen pertama di <body>: berjalan sebelum isi halaman tampil (tidak
+         berkedip), dan setelah <meta> CSP buatan Astro di akhir <head>.
+         Hash skrip ini untuk CSP dihitung di astro.config.mjs. -->
+    <script is:inline set:html={themeScript} />
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
-    <footer class="wrap site-footer">
-      <p class="muted">{profile.fields['Name']}, {profile.fields['Location']}</p>
-    </footer>
+    <div class="page">
+      <header>
+        <Header home={home} />
+        <slot name="intro" />
+      </header>
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+      <footer>{fields['Name']}</footer>
+    </div>
   </body>
 </html>
-
-<style>
-  main:focus {
-    outline: none;
-  }
-  .site-footer {
-    margin-top: clamp(3rem, 8vw, 6rem);
-    padding-top: 1.5rem;
-    padding-bottom: 2rem;
-    border-top: 1px solid var(--line);
-  }
-  .site-footer p {
-    margin: 0;
-  }
-</style>

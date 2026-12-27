@@ -2,7 +2,7 @@
 title: Sharing compute with Kueue and KEDA
 summary: I set up two priority queues for batch jobs and autoscaling for query workers, so important work has a fixed share and free capacity still gets used.
 tools: [Kueue, KEDA, Prometheus, Trino, Spark, Kubernetes]
-order: 4
+order: 5
 draft: false
 references:
   - title: Kueue documentation, Cluster Queue

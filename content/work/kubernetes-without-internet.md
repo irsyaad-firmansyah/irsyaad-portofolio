@@ -2,7 +2,7 @@
 title: Installing Kubernetes without internet access
 summary: How to install Kubernetes on servers that are cut off from the internet, and why the same path should be used even when the internet is there.
 tools: [Kubernetes, Container images, Local registry]
-order: 5
+order: 6
 draft: false
 references:
   - title: Kubernetes documentation, Images

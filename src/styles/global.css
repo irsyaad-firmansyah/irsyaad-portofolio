@@ -1,186 +1,129 @@
-/* Gaya dasar. Warna dan huruf mengikuti docs/DESIGN.md. */
+/* Warna, ukuran, dan jarak mengikuti contoh desain (lihat docs/DESIGN.md).
+   --c: warna aksen untuk link, fokus, dan garis. */
 :root {
-  --paper: #ffffff;
-  --ink: #16243d;
-  --slate: #526077;
-  --line: #cbd3de;
-  --cable: #f5c400;
-  --wash: #eef2f7;
-
-  --font: 'Archivo Variable', system-ui, sans-serif;
-  --measure: 70ch;
-  --page: 72rem;
-  --gap: clamp(1rem, 4vw, 2.5rem);
+  color-scheme: light;
+  --bg: #fff;
+  --ink: #1f2328;
+  --soft: #57606a;
+  --line: #d8dee4;
+  --c: #1565c0;
+  --font: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
+/* Tanpa JavaScript, mode mengikuti pengaturan perangkat. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #16191d;
+    --ink: #e6e8eb;
+    --soft: #a3abb4;
+    --line: #30363d;
+    --c: #8fbef3;
   }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #16191d;
+  --ink: #e6e8eb;
+  --soft: #a3abb4;
+  --line: #30363d;
+  --c: #8fbef3;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
 }
 
 body {
-  margin: 0;
-  background: var(--paper);
+  font: 400 18px/1.6 var(--font);
   color: var(--ink);
-  font-family: var(--font);
-  font-size: 1.0625rem; /* 17 px */
-  line-height: 1.6;
-  font-stretch: 100%;
-  font-weight: 400;
-}
-
-@media (min-width: 48rem) {
-  body {
-    font-size: 1.125rem; /* 18 px */
-  }
-}
-
-h1,
-h2,
-h3 {
-  font-stretch: 115%;
-  font-weight: 600;
-  line-height: 1.2;
-  margin: 0 0 0.75rem;
-  text-wrap: balance;
-}
-
-h2 {
-  font-size: clamp(1.5rem, 3vw, 2rem);
-}
-
-h3 {
-  font-size: 1.125rem;
-}
-
-p,
-ul,
-ol,
-dl {
-  margin: 0 0 1rem;
-  max-width: var(--measure);
-}
-
-ul,
-ol {
-  padding-left: 1.25rem;
-}
-
-li + li {
-  margin-top: 0.4rem;
+  background: var(--bg);
 }
 
 a {
-  color: var(--ink);
-  text-decoration-line: underline;
-  text-decoration-color: var(--cable);
-  text-decoration-thickness: 0.18em;
-  text-underline-offset: 0.2em;
+  color: var(--c);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
-
 a:hover {
-  background: var(--cable);
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--c);
   outline-offset: 3px;
 }
 
-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.9em;
-  background: var(--wash);
-  padding: 0.1em 0.3em;
+h1 {
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+h2 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.6;
 }
 
-.wrap {
-  max-width: var(--page);
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+.page {
+  max-width: 900px;
   margin: 0 auto;
-  padding: 0 var(--gap);
+  padding: 56px 32px 72px;
 }
 
-.muted {
-  color: var(--slate);
+.nb {
+  white-space: nowrap;
+}
+
+.soft {
+  color: var(--soft);
 }
 
 .skip {
   position: absolute;
-  left: var(--gap);
+  left: 16px;
   top: -10rem;
-  background: var(--cable);
-  color: var(--ink);
-  padding: 0.5rem 1rem;
+  background: var(--bg);
+  color: var(--c);
+  padding: 8px 16px;
   z-index: 10;
 }
-
 .skip:focus {
-  top: 0.5rem;
+  top: 8px;
 }
 
-main > .wrap:not(:first-child) {
-  margin-top: clamp(3rem, 7vw, 5rem);
+main:focus {
+  outline: none;
 }
 
-section {
-  scroll-margin-top: 1rem;
+footer {
+  margin-top: 76px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 16px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
+@media (max-width: 700px) {
+  body {
+    font-size: 17px;
+  }
+  .page {
+    padding: 32px 20px 48px;
+  }
+  h1 {
+    font-size: 29px;
   }
 }
 
-/* Halaman studi kasus dan proyek */
-.page {
-  padding-top: clamp(2rem, 6vw, 4rem);
-}
-.page .back {
-  margin-bottom: 2rem;
-}
-.page h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
-  max-width: 24ch;
-}
-.page .summary {
-  font-size: 1.2em;
-  color: var(--slate);
-}
-.page .facts {
-  max-width: var(--measure);
-  border-top: 1px solid var(--ink);
-  margin: 2rem 0 2.5rem;
-}
-.page .facts div {
-  display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr);
-  gap: 1rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid var(--line);
-}
-.page .facts dt {
-  font-weight: 600;
-}
-.page .facts dd {
-  margin: 0;
-}
-.page .body h2,
-.page .refs h2 {
-  font-size: 1.5rem;
-  margin-top: 2.5rem;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
 }

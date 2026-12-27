@@ -1,16 +1,11 @@
 // Membaca content/profile.md saat build. Parser ini mengikuti format file itu:
-// "- Kunci: nilai" di bagian atas, judul "## Bagian", pekerjaan "### Jabatan, Perusahaan".
+// "- Kunci: nilai" di bagian atas, judul "## Bagian", entri "### Judul".
 import { readFileSync } from 'node:fs';
 
-type Point = { text: string; layer?: string };
+// Potongan teks; `href` diisi untuk link [teks](projects/slug).
+type Part = { text: string; href?: string };
 
-export type Job = {
-  role: string;
-  company: string;
-  meta: string;
-  summary: string;
-  points: Point[];
-};
+type Entry = { title: string; text: string };
 
 function splitSections(md: string) {
   const sections: Record<string, string[]> = { head: [] };
@@ -21,38 +16,48 @@ function splitSections(md: string) {
       current = heading[1].trim();
       sections[current] = [];
     } else {
-      sections[current].push(line);
+      sections[current].push(line.trim());
     }
   }
   return sections;
 }
 
-const joinLines = (lines: string[] = []) =>
-  lines.map((l) => l.trim()).filter(Boolean).join(' ');
+// Paragraf dipisah baris kosong.
+const paragraphs = (lines: string[] = []) =>
+  lines
+    .join('\n')
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/\n/g, ' ').trim())
+    .filter(Boolean);
 
-function parseJobs(lines: string[] = []) {
-  const jobs: Job[] = [];
-  for (const raw of lines) {
-    const line = raw.trim();
-    const title = line.match(/^### (.+)$/);
-    if (title) {
-      const [role, ...company] = title[1].split(', ');
-      jobs.push({ role, company: company.join(', '), meta: '', summary: '', points: [] });
-      continue;
-    }
-    const job = jobs.at(-1);
-    if (!job || !line) continue;
+const bullets = (lines: string[] = []) => lines.filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
 
-    if (line.startsWith('- ')) {
-      const m = line.slice(2).match(/^(.*?)\s*\(layer: ([^)]+)\)$/);
-      job.points.push(m ? { text: m[1], layer: m[2] } : { text: line.slice(2) });
-    } else if (line.startsWith('Summary: ')) {
-      job.summary = line.slice('Summary: '.length);
-    } else if (!job.meta) {
-      job.meta = line; // baris tanggal dan lokasi
-    }
+function parseLinks(line: string): Part[] {
+  const parts: Part[] = [];
+  let last = 0;
+  for (const m of line.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
+    parts.push({ text: line.slice(last, m.index) });
+    parts.push({ text: m[1], href: m[2] });
+    last = m.index + m[0].length;
   }
-  return jobs;
+  parts.push({ text: line.slice(last) });
+  return parts.filter((p) => p.text);
+}
+
+// "### Judul" diikuti satu paragraf.
+function entries(lines: string[] = []) {
+  const list: Entry[] = [];
+  for (const line of lines) {
+    const title = line.match(/^### (.+)$/);
+    if (title) list.push({ title: title[1], text: '' });
+    else if (line && list.length) list.at(-1)!.text = `${list.at(-1)!.text} ${line}`.trim();
+  }
+  return list;
+}
+
+// Build berhenti dengan pesan jelas kalau isi wajib hilang atau salah format.
+function fail(message: string): never {
+  throw new Error(`content/profile.md: ${message}`);
 }
 
 function load() {
@@ -62,17 +67,43 @@ function load() {
     const m = line.match(/^- ([^:]+):\s*(.+)$/);
     if (m) fields[m[1].trim()] = m[2].trim();
   }
-  return {
+  for (const key of ['Name', 'Role', 'Location', 'LinkedIn']) {
+    if (!fields[key]) fail(`kolom "${key}" tidak ada`);
+  }
+  if (!fields['LinkedIn'].startsWith('https://')) fail('LinkedIn harus diawali https://');
+
+  const profile = {
     fields,
-    opening: joinLines(s['Opening line']),
-    jobs: parseJobs(s['Work']),
-    education: joinLines(s['Education']),
+    intro: paragraphs(s['Intro']),
+    tools: bullets(s['Tools']).map((b) => {
+      const [title, ...rest] = b.split(': ');
+      return { title, text: rest.join(': ') };
+    }),
+    alsoBuilt: bullets(s['Also built']).map(parseLinks),
+    experience: entries(s['Experience']),
+    education: entries(s['Education']),
   };
+  for (const [name, list] of Object.entries({
+    Intro: profile.intro,
+    Tools: profile.tools,
+    Experience: profile.experience,
+    Education: profile.education,
+  })) {
+    if (list.length === 0) fail(`bagian "## ${name}" kosong atau tidak ada`);
+  }
+  for (const part of profile.alsoBuilt.flat()) {
+    if (part.href && !/^projects\/[a-z0-9-]+$/.test(part.href)) {
+      fail(`link "${part.href}" di Also built harus berbentuk projects/slug`);
+    }
+  }
+  return profile;
 }
 
-let profile: ReturnType<typeof load> | undefined;
+let cached: ReturnType<typeof load> | undefined;
 
+// Di `npm run dev` file dibaca ulang supaya perubahan langsung terlihat.
 export function getProfile() {
-  profile ??= load();
-  return profile;
+  if (!import.meta.env.PROD) return load();
+  cached ??= load();
+  return cached;
 }

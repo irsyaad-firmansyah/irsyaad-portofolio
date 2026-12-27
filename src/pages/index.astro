@@ -1,144 +1,186 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import PlatformDiagram from '../components/PlatformDiagram.astro';
-import RowList from '../components/RowList.astro';
-import Contact from '../components/Contact.astro';
-import { url } from '../site';
+import NoBreak from '../components/NoBreak.astro';
+import { email, url } from '../site';
 import { getProfile } from '../lib/profile';
 import { getPublishedProjects, getPublishedWork } from '../lib/content';
-import { otherWork } from '../data/other-work';
 
-const { fields, opening, jobs, education } = getProfile();
+const { fields, intro, tools, alsoBuilt, experience, education } = getProfile();
 const work = await getPublishedWork();
-const projects = await getPublishedProjects();
-const projectById = new Map(projects.map((p) => [p.id, p]));
-const wfh = projectById.get('wfh-request-bot');
+
+// Link di "Also built" harus menunjuk ke proyek yang terbit.
+const published = new Set((await getPublishedProjects()).map((p) => `projects/${p.id}`));
+for (const part of alsoBuilt.flat()) {
+  if (part.href && !published.has(part.href)) {
+    throw new Error(`content/profile.md: proyek "${part.href}" di Also built tidak ada atau masih draft`);
+  }
+}
 ---
 
 <Base
-  title={`${fields['Name']}, Kubernetes, data platform and MLOps`}
-  description={`${opening} Based in Yogyakarta, Indonesia. Case studies on Kubernetes, data and machine learning platforms.`}
+  title={`${fields['Name']}, ${fields['Role']}`}
+  description={`${fields['Role']} in ${fields['Location']}. ${intro[0]}`}
   og="index"
+  home
 >
-  <Hero />
-  <PlatformDiagram />
+  <Fragment slot="intro">
+    <div class="intro">
+      {intro.map((p) => <p><NoBreak text={p} /></p>)}
+    </div>
+    <p class="links">
+      <a href={`mailto:${email}`}>{email}</a>
+      <a href={fields['LinkedIn']}>LinkedIn</a>
+    </p>
+  </Fragment>
 
-  {
-    work.length > 0 && (
-      <section class="wrap" id="case-studies" aria-labelledby="case-studies-title">
-        <h2 id="case-studies-title">Case studies</h2>
-        <RowList
-          items={work.map((w) => ({ title: w.data.title, href: url(`work/${w.id}/`), text: w.data.summary }))}
-        />
-      </section>
-    )
-  }
-
-  <section class="wrap" id="other-work" aria-labelledby="other-work-title">
-    <h2 id="other-work-title">Other work</h2>
-    <dl class="topics">
+  <section id="case-studies" aria-labelledby="case-studies-title">
+    <h2 id="case-studies-title">Case studies</h2>
+    <ul class="case">
       {
-        otherWork.map((o) => (
-          <div>
-            <dt>{o.topic}</dt>
-            <dd>
-              {o.text}
-              {o.project && projectById.has(o.project) && (
-                <span class="more">
-                  Project: <a href={url(`projects/${o.project}/`)}>{projectById.get(o.project)!.data.title}</a>
-                </span>
-              )}
-            </dd>
+        work.map((w) => (
+          <li>
+            <a href={url(`work/${w.id}/`)}>{w.data.title}</a>
+            <p><NoBreak text={w.data.summary} /></p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="tools-title">
+    <h2 id="tools-title">Tools</h2>
+    <ul class="stack">
+      {
+        tools.map((t) => (
+          <li>
+            <b>{t.title}</b>
+            <span>{t.text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="also-built-title">
+    <h2 id="also-built-title">Also built</h2>
+    <ul class="other">
+      {
+        alsoBuilt.map((parts) => (
+          <li>{parts.map((p) => (p.href ? <a href={url(`${p.href}/`)}>{p.text}</a> : p.text))}</li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title">Experience</h2>
+    <div>
+      {
+        experience.map((e) => (
+          <div class="job">
+            <b>{e.title}</b>
+            <p><NoBreak text={e.text} /></p>
           </div>
         ))
       }
-    </dl>
+    </div>
   </section>
 
-  <section class="wrap" id="work" aria-labelledby="work-title">
-    <h2 id="work-title">Work</h2>
-    <dl class="topics">
+  <section aria-labelledby="education-title">
+    <h2 id="education-title">Education</h2>
+    <div>
       {
-        jobs.map((job) => (
-          <div>
-            <dt>
-              {job.role}
-              <span class="company">{job.company}</span>
-            </dt>
-            <dd>
-              <span class="muted">{job.meta}</span>
-              {job.summary && <span class="summary">{job.summary}</span>}
-            </dd>
+        education.map((e) => (
+          <div class="job">
+            <b>{e.title}</b>
+            <p><NoBreak text={e.text} /></p>
           </div>
         ))
       }
-    </dl>
+    </div>
   </section>
-
-  {
-    education && (
-      <section class="wrap" id="education" aria-labelledby="education-title">
-        <h2 id="education-title">Education</h2>
-        <p>{education}</p>
-      </section>
-    )
-  }
-
-  {
-    wfh && (
-      <section class="wrap" id="side-project" aria-labelledby="side-project-title">
-        <h2 id="side-project-title">Side project</h2>
-        <RowList
-          items={[
-            {
-              title: wfh.data.title,
-              href: url(`projects/${wfh.id}/`),
-              text: wfh.data.summary,
-              note: 'A university capstone prototype.',
-            },
-          ]}
-        />
-      </section>
-    )
-  }
-
-  <Contact />
 </Base>
 
 <style>
-  .topics {
-    max-width: none;
-    margin: 0;
-    border-top: 1px solid var(--ink);
+  .intro {
+    margin-top: 26px;
+    max-width: 62ch;
+    font-size: 20px;
   }
-  .topics div {
+  .intro p + p {
+    margin-top: 14px;
+  }
+  .links {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+
+  section {
     display: grid;
-    gap: 0.25rem 2rem;
-    padding: 0.9rem 0;
-    border-bottom: 1px solid var(--line);
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 0 34px;
+    margin-top: 60px;
   }
-  @media (min-width: 48rem) {
-    .topics div {
-      grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
-    }
+  .case li + li {
+    margin-top: 22px;
   }
-  dt {
+  .case a {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .case p,
+  .job p {
+    color: var(--soft);
+    max-width: 58ch;
+  }
+  .case p {
+    margin-top: 2px;
+  }
+  .stack li + li {
+    margin-top: 16px;
+  }
+  .stack b,
+  .job b {
     font-weight: 600;
   }
-  dd {
-    margin: 0;
-    max-width: var(--measure);
-  }
-  .company {
+  .stack span {
     display: block;
-    font-weight: 400;
+    color: var(--soft);
   }
-  .summary,
-  .more {
-    display: block;
+  .job + .job {
+    margin-top: 20px;
   }
-  .more {
-    margin-top: 0.25rem;
+  .other li {
+    padding-left: 18px;
+    position: relative;
+  }
+  .other li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 7px;
+    height: 2px;
+    background: var(--c);
+  }
+  .other li + li {
+    margin-top: 9px;
+  }
+
+  @media (max-width: 700px) {
+    .intro {
+      font-size: 18.5px;
+    }
+    section {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 46px;
+    }
+    h2 {
+      font-size: 20px;
+    }
   }
 </style>

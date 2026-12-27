@@ -7,25 +7,23 @@ import { Resvg } from '@resvg/resvg-js';
 import { getPublishedProjects, getPublishedWork } from '../../lib/content';
 import { getProfile } from '../../lib/profile';
 
-// satori tidak bisa membaca woff2, jadi font OG memakai @fontsource/archivo v5 (woff).
+// satori tidak bisa membaca woff2, jadi font OG memakai paket v5 yang masih punya woff.
 const font = (weight: number) =>
-  readFileSync(`node_modules/@fontsource/archivo/files/archivo-latin-${weight}-normal.woff`);
+  readFileSync(
+    `node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-${weight}-normal.woff`,
+  );
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const profile = getProfile();
+  const { intro } = getProfile();
   const projects = await getPublishedProjects();
   const work = await getPublishedWork();
+  // Halaman utama memakai kalimat pertama perkenalan; halaman lain memakai judulnya.
+  const firstSentence = intro[0].split(/(?<=\.) /)[0];
   return [
-    { params: { slug: 'index' }, props: { title: profile.opening, sub: profile.fields['Location'] } },
-    { params: { slug: '404' }, props: { title: 'Page not found', sub: '' } },
-    ...work.map((w) => ({
-      params: { slug: `work/${w.id}` },
-      props: { title: w.data.title, sub: `Case study. ${w.data.tools.join(', ')}` },
-    })),
-    ...projects.map((p) => ({
-      params: { slug: `projects/${p.id}` },
-      props: { title: p.data.title, sub: `${p.data.type}. ${p.data.status}.` },
-    })),
+    { params: { slug: 'index' }, props: { text: firstSentence } },
+    { params: { slug: '404' }, props: { text: 'Page not found' } },
+    ...work.map((w) => ({ params: { slug: `work/${w.id}` }, props: { text: w.data.title } })),
+    ...projects.map((p) => ({ params: { slug: `projects/${p.id}` }, props: { text: p.data.title } })),
   ];
 };
 
@@ -36,44 +34,39 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown) =>
 });
 
 export const GET: APIRoute = async ({ props }) => {
-  const { title, sub } = props as { title: string; sub: string };
-  const name = getProfile().fields['Name'];
+  const { text } = props as { text: string };
+  const { fields } = getProfile();
 
-  // Empat kotak di kanan, mengingatkan pada diagram platform
-  const layers = [0, 1, 2, 3].map((i) =>
-    el('div', {
-      width: 220,
-      height: 44,
-      flexShrink: 0,
-      marginTop: i === 0 ? 0 : 18,
-      border: '3px solid #16243D',
-      borderLeft: `12px solid ${i === 0 ? '#F5C400' : '#16243D'}`,
-      background: i === 0 ? '#F5C400' : '#FFFFFF',
-    }),
-  );
+  // Setiap kata jadi satu kotak, jadi baris hanya pindah di spasi dan
+  // "on-premise" tidak pernah terpotong di tanda hubung.
+  const words = text.split(' ').map((w) => el('span', {}, w));
 
   const svg = await satori(
     el(
       'div',
-      { width: 1200, height: 630, display: 'flex', flexDirection: 'column', background: '#FFFFFF', color: '#16243D', fontFamily: 'Archivo' },
+      {
+        width: 1200,
+        height: 630,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        padding: '0 96px',
+        background: '#FFFFFF',
+        color: '#1F2328',
+        fontFamily: 'Atkinson',
+      },
       [
-        el('div', { display: 'flex', flexGrow: 1, padding: '64px 72px' }, [
-          el('div', { display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flexGrow: 1, flexShrink: 1, paddingRight: 56 }, [
-            el('div', { fontSize: 30, fontWeight: 600 }, name),
-            el('div', { fontSize: title.length > 60 ? 54 : 64, fontWeight: 600, lineHeight: 1.15 }, title),
-            el('div', { fontSize: 28, color: '#526077' }, sub || ' '),
-          ]),
-          el('div', { display: 'flex', flexDirection: 'column', justifyContent: 'center', flexShrink: 0, width: 220 }, layers),
-        ]),
-        el('div', { height: 16, background: '#F5C400' }),
+        el('div', { fontSize: 64, fontWeight: 700, lineHeight: 1.2 }, fields['Name']),
+        el('div', { fontSize: 36, color: '#57606A', marginTop: 8 }, fields['Role']),
+        el('div', { display: 'flex', flexWrap: 'wrap', columnGap: 12, fontSize: 40, lineHeight: 1.35, marginTop: 48, maxWidth: 960 }, words),
       ],
     ) as unknown as Parameters<typeof satori>[0],
     {
       width: 1200,
       height: 630,
       fonts: [
-        { name: 'Archivo', data: font(400), weight: 400, style: 'normal' },
-        { name: 'Archivo', data: font(600), weight: 600, style: 'normal' },
+        { name: 'Atkinson', data: font(400), weight: 400, style: 'normal' },
+        { name: 'Atkinson', data: font(700), weight: 700, style: 'normal' },
       ],
     },
   );

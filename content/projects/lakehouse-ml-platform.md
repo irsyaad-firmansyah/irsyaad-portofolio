@@ -10,7 +10,7 @@ draft: false
 
 ## What it is
 
-A Kubernetes platform that runs on our own servers. It holds a data lakehouse and the tools for training and serving models.
+A Kubernetes platform that runs on-premise. It holds a data lakehouse and the tools for training and serving models.
 
 ## What I did
 

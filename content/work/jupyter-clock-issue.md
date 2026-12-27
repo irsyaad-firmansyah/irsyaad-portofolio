@@ -2,7 +2,7 @@
 title: The notebook that would not open
 summary: A notebook that only showed a connection error, traced to one server whose clock had fallen behind.
 tools: [Jupyter, Istio, chrony, Kubernetes]
-order: 6
+order: 1
 draft: false
 references:
   - title: Istio documentation, Security concepts
