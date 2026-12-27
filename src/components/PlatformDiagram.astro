@@ -1,0 +1,192 @@
+---
+// Empat lapisan platform. Isi panel adalah poin pekerjaan terbaru di
+// content/profile.md yang bertanda "(layer: ...)".
+// Tanpa JavaScript semua panel terbuka; skrip di bawah menutup yang lain.
+import { getProfile } from '../lib/profile';
+
+const layers = [
+  { name: 'Access', tools: ['Istio', 'Keycloak', 'oauth2-proxy'] },
+  {
+    name: 'Data and ML',
+    tools: ['Trino', 'Iceberg', 'Polaris', 'Superset', 'Spark', 'Kubeflow', 'Katib', 'KServe'],
+  },
+  {
+    name: 'Scheduling and operations',
+    tools: ['Kueue', 'KEDA', 'Kyverno', 'Vault', 'Prometheus', 'Perses', 'OpenSearch', 'VictoriaLogs', 'Velero'],
+  },
+  { name: 'Cluster', tools: ['Kubernetes', 'Cilium', 'RHEL 9', '3 control-plane nodes'] },
+];
+
+const points = getProfile().jobs[0]?.points ?? [];
+const id = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+
+<section class="wrap" id="platform" aria-labelledby="platform-title">
+  <h2 id="platform-title">The platform I work on</h2>
+  <p class="muted intro">
+    Four layers, from what users see down to the servers. Pick a layer to see what I built there.
+    This is a general picture, not the real layout.
+  </p>
+
+  <div class="platform" data-platform>
+    {
+      layers.map((layer, i) => (
+        <div class="layer" style={`--row: ${i + 1}`}>
+          <h3>
+            <button
+              type="button"
+              id={`layer-${id(layer.name)}`}
+              aria-expanded="true"
+              aria-controls={`panel-${id(layer.name)}`}
+            >
+              <span class="name">{layer.name}</span>
+              <span class="tools">{layer.tools.join(', ')}</span>
+            </button>
+          </h3>
+          <div class="panel" id={`panel-${id(layer.name)}`} role="region" aria-labelledby={`layer-${id(layer.name)}`}>
+            <ul>
+              {points
+                .filter((p) => p.layer === layer.name)
+                .map((p) => (
+                  <li>{p.text}</li>
+                ))}
+            </ul>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-platform]')) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('button[aria-controls]')];
+
+    const select = (chosen: HTMLButtonElement) => {
+      for (const btn of buttons) {
+        const open = btn === chosen;
+        btn.setAttribute('aria-expanded', String(open));
+        document.getElementById(btn.getAttribute('aria-controls')!)!.hidden = !open;
+      }
+    };
+
+    buttons.forEach((btn) => btn.addEventListener('click', () => select(btn)));
+    root.classList.add('is-enhanced');
+    select(buttons[0]);
+  }
+</script>
+
+<style>
+  .intro {
+    margin-bottom: 1.5rem;
+  }
+
+  .platform {
+    display: grid;
+  }
+
+  .layer {
+    position: relative;
+  }
+
+  /* Garis penghubung antarlapisan */
+  .layer + .layer {
+    padding-top: 1.25rem;
+  }
+  .layer + .layer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 2rem;
+    height: 1.25rem;
+    border-left: 2px solid var(--ink);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: inherit;
+  }
+
+  button {
+    display: grid;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 0.9rem 1rem 0.9rem 1.5rem;
+    text-align: left;
+    font: inherit;
+    font-weight: 400;
+    font-stretch: 100%;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-left-width: 0.5rem;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--wash);
+  }
+
+  .is-enhanced button[aria-expanded='true'] {
+    background: var(--cable);
+  }
+
+  .name {
+    font-weight: 600;
+    font-stretch: 115%;
+    font-size: 1.125em;
+  }
+
+  .tools {
+    font-size: 0.95em;
+    color: var(--slate);
+  }
+  .is-enhanced [aria-expanded='true'] .tools {
+    color: var(--ink);
+  }
+
+  .panel {
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-top: 0;
+    padding: 1rem 1.25rem 0.25rem 1.5rem;
+  }
+
+  /* Layar lebar dengan skrip aktif: lapisan di kiri, panel terpilih di kanan */
+  @media (min-width: 60rem) {
+    .platform.is-enhanced {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      column-gap: 2.5rem;
+      align-items: start;
+    }
+    .is-enhanced .layer {
+      display: contents;
+    }
+    .is-enhanced h3 {
+      grid-column: 1;
+      grid-row: var(--row);
+      position: relative;
+    }
+    .is-enhanced .layer + .layer h3 {
+      margin-top: 1.25rem;
+    }
+    .is-enhanced .layer + .layer::before {
+      display: none;
+    }
+    .is-enhanced .layer + .layer h3::before {
+      content: '';
+      position: absolute;
+      top: -1.25rem;
+      left: 2rem;
+      height: 1.25rem;
+      border-left: 2px solid var(--ink);
+    }
+    .is-enhanced .panel {
+      grid-column: 2;
+      grid-row: 1 / span 4;
+      border-top: 1px solid var(--line);
+      border-left: 0.5rem solid var(--cable);
+      padding-top: 1.25rem;
+    }
+  }
+</style>

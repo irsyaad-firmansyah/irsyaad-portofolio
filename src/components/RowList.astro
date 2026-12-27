@@ -1,0 +1,46 @@
+---
+interface Props {
+  items: { title: string; href: string; text: string; note?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ul class="rows">
+  {
+    items.map((item) => (
+      <li>
+        <h3>
+          <a href={item.href}>{item.title}</a>
+        </h3>
+        <p>{item.text}</p>
+        {item.note && <p class="muted note">{item.note}</p>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .rows {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+    margin: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .rows li {
+    margin: 0;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.35rem;
+  }
+  p {
+    margin-bottom: 0;
+  }
+  .note {
+    margin-top: 0.25rem;
+    font-size: 0.95em;
+  }
+</style>

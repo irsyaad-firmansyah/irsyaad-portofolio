@@ -1,0 +1,79 @@
+---
+// Diagram generik, bukan topologi asli. Pembaca layar membaca figcaption.
+---
+
+<figure class="diagram">
+  <div class="flow" aria-hidden="true">
+    <div class="box">User</div>
+    <div class="arrow">request</div>
+    <div class="box strong">Gateway</div>
+    <div class="side">
+      <div class="arrow vertical">checks login</div>
+      <div class="box">Login service</div>
+    </div>
+    <div class="arrow">allowed</div>
+    <div class="box">Apps</div>
+  </div>
+  <figcaption>
+    A request from the user goes to the gateway first. The gateway asks the login service whether the user is
+    signed in, and only then sends the request on to the apps.
+  </figcaption>
+</figure>
+
+<style>
+  .diagram {
+    margin: 2rem 0 2.5rem;
+    max-width: var(--measure);
+  }
+  .flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .box {
+    border: 2px solid var(--ink);
+    padding: 0.6rem 0.5rem;
+    text-align: center;
+    font-weight: 600;
+    background: var(--paper);
+  }
+  .strong {
+    border-left: 0.5rem solid var(--cable);
+  }
+  .arrow {
+    font-size: 0.85em;
+    color: var(--slate);
+    text-align: center;
+  }
+  .arrow::after {
+    content: ' \2192';
+  }
+  .side {
+    grid-column: 3;
+    grid-row: 2;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .arrow.vertical::after {
+    content: ' \2193';
+  }
+  figcaption {
+    margin-top: 1rem;
+    color: var(--slate);
+    font-size: 0.95em;
+  }
+  @media (max-width: 40rem) {
+    .flow {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .arrow::after {
+      content: ' \2193';
+    }
+  }
+</style>

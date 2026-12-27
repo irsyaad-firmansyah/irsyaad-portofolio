@@ -1,0 +1,26 @@
+{
+  "name": "irsyaad-portofolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:private": "bash scripts/check-private.sh dist"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource/archivo": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^7.5.3",
+    "satori": "^0.67.1",
+    "typescript": "^6.0.3"
+  }
+}

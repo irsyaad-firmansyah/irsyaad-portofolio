@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import PlatformDiagram from '../components/PlatformDiagram.astro';
+import RowList from '../components/RowList.astro';
+import Contact from '../components/Contact.astro';
+import { url } from '../site';
+import { getProfile } from '../lib/profile';
+import { getPublishedProjects, getPublishedWork } from '../lib/content';
+import { otherWork } from '../data/other-work';
+
+const { fields, opening, jobs, education } = getProfile();
+const work = await getPublishedWork();
+const projects = await getPublishedProjects();
+const projectById = new Map(projects.map((p) => [p.id, p]));
+const wfh = projectById.get('wfh-request-bot');
+---
+
+<Base
+  title={`${fields['Name']}, Kubernetes, data platform and MLOps`}
+  description={`${opening} Based in Yogyakarta, Indonesia. Case studies on Kubernetes, data and machine learning platforms.`}
+  og="index"
+>
+  <Hero />
+  <PlatformDiagram />
+
+  {
+    work.length > 0 && (
+      <section class="wrap" id="case-studies" aria-labelledby="case-studies-title">
+        <h2 id="case-studies-title">Case studies</h2>
+        <RowList
+          items={work.map((w) => ({ title: w.data.title, href: url(`work/${w.id}/`), text: w.data.summary }))}
+        />
+      </section>
+    )
+  }
+
+  <section class="wrap" id="other-work" aria-labelledby="other-work-title">
+    <h2 id="other-work-title">Other work</h2>
+    <dl class="topics">
+      {
+        otherWork.map((o) => (
+          <div>
+            <dt>{o.topic}</dt>
+            <dd>
+              {o.text}
+              {o.project && projectById.has(o.project) && (
+                <span class="more">
+                  Project: <a href={url(`projects/${o.project}/`)}>{projectById.get(o.project)!.data.title}</a>
+                </span>
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="wrap" id="work" aria-labelledby="work-title">
+    <h2 id="work-title">Work</h2>
+    <dl class="topics">
+      {
+        jobs.map((job) => (
+          <div>
+            <dt>
+              {job.role}
+              <span class="company">{job.company}</span>
+            </dt>
+            <dd>
+              <span class="muted">{job.meta}</span>
+              {job.summary && <span class="summary">{job.summary}</span>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  {
+    education && (
+      <section class="wrap" id="education" aria-labelledby="education-title">
+        <h2 id="education-title">Education</h2>
+        <p>{education}</p>
+      </section>
+    )
+  }
+
+  {
+    wfh && (
+      <section class="wrap" id="side-project" aria-labelledby="side-project-title">
+        <h2 id="side-project-title">Side project</h2>
+        <RowList
+          items={[
+            {
+              title: wfh.data.title,
+              href: url(`projects/${wfh.id}/`),
+              text: wfh.data.summary,
+              note: 'A university capstone prototype.',
+            },
+          ]}
+        />
+      </section>
+    )
+  }
+
+  <Contact />
+</Base>
+
+<style>
+  .topics {
+    max-width: none;
+    margin: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .topics div {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 48rem) {
+    .topics div {
+      grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    }
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+    max-width: var(--measure);
+  }
+  .company {
+    display: block;
+    font-weight: 400;
+  }
+  .summary,
+  .more {
+    display: block;
+  }
+  .more {
+    margin-top: 0.25rem;
+  }
+</style>

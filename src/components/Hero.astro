@@ -1,0 +1,40 @@
+---
+import { email } from '../site';
+import { getProfile } from '../lib/profile';
+const { fields, opening } = getProfile();
+---
+
+<section class="wrap hero" aria-labelledby="hero-title">
+  <h1 id="hero-title">{opening}</h1>
+  <p class="where">{fields['Location']}. I am interested in platform engineering and MLOps roles.</p>
+  <ul class="links">
+    <li><a href={`mailto:${email}`}>Email</a></li>
+    <li><a href={fields['LinkedIn']}>LinkedIn</a></li>
+  </ul>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(2.5rem, 8vw, 5.5rem);
+  }
+  h1 {
+    font-size: clamp(2rem, 5.5vw, 3.5rem);
+    max-width: 22ch;
+    margin-bottom: 1.25rem;
+  }
+  .where {
+    color: var(--slate);
+    font-size: 1.125em;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    list-style: none;
+    padding: 0;
+    font-weight: 600;
+  }
+  .links li + li {
+    margin-top: 0;
+  }
+</style>

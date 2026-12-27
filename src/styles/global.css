@@ -1,0 +1,186 @@
+/* Gaya dasar. Warna dan huruf mengikuti docs/DESIGN.md. */
+:root {
+  --paper: #ffffff;
+  --ink: #16243d;
+  --slate: #526077;
+  --line: #cbd3de;
+  --cable: #f5c400;
+  --wash: #eef2f7;
+
+  --font: 'Archivo Variable', system-ui, sans-serif;
+  --measure: 70ch;
+  --page: 72rem;
+  --gap: clamp(1rem, 4vw, 2.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.0625rem; /* 17 px */
+  line-height: 1.6;
+  font-stretch: 100%;
+  font-weight: 400;
+}
+
+@media (min-width: 48rem) {
+  body {
+    font-size: 1.125rem; /* 18 px */
+  }
+}
+
+h1,
+h2,
+h3 {
+  font-stretch: 115%;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 0.75rem;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+p,
+ul,
+ol,
+dl {
+  margin: 0 0 1rem;
+  max-width: var(--measure);
+}
+
+ul,
+ol {
+  padding-left: 1.25rem;
+}
+
+li + li {
+  margin-top: 0.4rem;
+}
+
+a {
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--cable);
+  text-decoration-thickness: 0.18em;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  background: var(--cable);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--wash);
+  padding: 0.1em 0.3em;
+}
+
+.wrap {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 var(--gap);
+}
+
+.muted {
+  color: var(--slate);
+}
+
+.skip {
+  position: absolute;
+  left: var(--gap);
+  top: -10rem;
+  background: var(--cable);
+  color: var(--ink);
+  padding: 0.5rem 1rem;
+  z-index: 10;
+}
+
+.skip:focus {
+  top: 0.5rem;
+}
+
+main > .wrap:not(:first-child) {
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+section {
+  scroll-margin-top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Halaman studi kasus dan proyek */
+.page {
+  padding-top: clamp(2rem, 6vw, 4rem);
+}
+.page .back {
+  margin-bottom: 2rem;
+}
+.page h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  max-width: 24ch;
+}
+.page .summary {
+  font-size: 1.2em;
+  color: var(--slate);
+}
+.page .facts {
+  max-width: var(--measure);
+  border-top: 1px solid var(--ink);
+  margin: 2rem 0 2.5rem;
+}
+.page .facts div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.page .facts dt {
+  font-weight: 600;
+}
+.page .facts dd {
+  margin: 0;
+}
+.page .body h2,
+.page .refs h2 {
+  font-size: 1.5rem;
+  margin-top: 2.5rem;
+}
