@@ -1,10 +1,12 @@
 ---
-// Menampilkan teks tanpa memotong "on-premise" dan "oauth2-proxy" di akhir baris.
+// Menampilkan teks tanpa memotong kata di noBreakPattern di akhir baris.
+import { noBreakPattern } from '../lib/nobreak-plugin.mjs';
+
 interface Props {
   text: string;
 }
 // Dengan grup tangkap, bagian ganjil hasil split adalah kata yang dilindungi.
-const parts = Astro.props.text.split(/(on-premise|oauth2-proxy)/i);
+const parts = Astro.props.text.split(noBreakPattern);
 ---
 
 {parts.map((part, i) => (i % 2 ? <span class="nb">{part}</span> : part))}
