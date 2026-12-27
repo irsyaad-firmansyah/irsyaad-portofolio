@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
+import { noBreak } from './src/lib/nobreak-plugin.mjs';
 
 // Skrip tema disisipkan apa adanya di Base.astro. Astro tidak membuat hash untuk
 // skrip inline, jadi hash-nya dihitung di sini dari file yang sama.
@@ -15,6 +17,7 @@ export default defineConfig({
   base: '/irsyaad-portofolio',
   trailingSlash: 'always',
   integrations: [sitemap()],
+  markdown: { processor: satteri({ hastPlugins: [noBreak] }) },
   // Content Security Policy lewat <meta>. Astro menambahkan hash untuk skrip
   // dan gaya sendiri; sumber lain hanya dari situs ini.
   security: {

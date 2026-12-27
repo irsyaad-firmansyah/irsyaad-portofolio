@@ -21,7 +21,9 @@ const { title, summary, facts, references = [], next } = Astro.props;
       facts.map((f) => (
         <div>
           <dt>{f.label}</dt>
-          <dd>{f.value}</dd>
+          <dd>
+            <NoBreak text={f.value} />
+          </dd>
         </div>
       ))
     }

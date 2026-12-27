@@ -40,6 +40,6 @@ Test what should be refused as well, such as a wrong password or a fake token.
 
 A testing tool has wide access, so it should run with as few rights as possible: not as root, with files it cannot change, and with access keys it can only read.
 
-## What I learned
+## The result
 
-"Running" and "working" are two different things.
+The tests found a service that was installed but could not start any of its apps. The cluster's security rules rejected them because one setting was missing. After the setting was added, the same tests passed.

@@ -42,4 +42,4 @@ As a general rule, access to a high-priority queue should be limited. If everyon
 
 Important jobs have a fixed share, empty resources can still be used by other jobs, and the number of Trino workers follows the load.
 
-The lesson I keep: before writing rules for sharing, learn what the tool actually counts. Reserved resources and used resources are two different things.
+Before writing rules for sharing, it helps to know what the tool actually counts. Reserved resources and used resources are two different things.

@@ -54,7 +54,7 @@ for (const part of alsoBuilt.flat()) {
         tools.map((t) => (
           <li>
             <b>{t.title}</b>
-            <span>{t.text}</span>
+            <span><NoBreak text={t.text} /></span>
           </li>
         ))
       }
