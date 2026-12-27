@@ -29,7 +29,7 @@ It helps to keep two ideas apart. Authentication checks who you are. Authorizati
 
 ## What I did
 
-I worked on the login setup at the gateway and tracked down why requests failed, as part of the team that runs the platform.
+I integrated Keycloak single sign-on with several new services and moved logins from an older login service to Keycloak, as part of the team that runs the platform. I also worked on the login setup at the gateway and tracked down why requests failed. One of those failures came from server clocks that did not match. After the changes, I tested the login end to end.
 
 ## What went wrong, and the fixes
 
