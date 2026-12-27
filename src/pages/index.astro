@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import NoBreak from '../components/NoBreak.astro';
-import { email, url } from '../site';
+import { url } from '../site';
 import { getProfile } from '../lib/profile';
 import { getPublishedProjects, getPublishedWork } from '../lib/content';
 
@@ -28,12 +28,12 @@ for (const part of alsoBuilt.flat()) {
       {intro.map((p) => <p><NoBreak text={p} /></p>)}
     </div>
     <p class="links">
-      <a href={`mailto:${email}`}>{email}</a>
+      <a href={`mailto:${fields['Email']}`}>{fields['Email']}</a>
       <a href={fields['LinkedIn']}>LinkedIn</a>
     </p>
   </Fragment>
 
-  <section id="case-studies" aria-labelledby="case-studies-title">
+  <section aria-labelledby="case-studies-title">
     <h2 id="case-studies-title">Case studies</h2>
     <ul class="case">
       {
@@ -66,13 +66,13 @@ for (const part of alsoBuilt.flat()) {
     <ul class="other">
       {
         alsoBuilt.map((parts) => (
-          <li>{parts.map((p) => (p.href ? <a href={url(`${p.href}/`)}>{p.text}</a> : p.text))}</li>
+          <li>{parts.map((p) => (p.href ? <a href={url(`${p.href}/`)}>{p.text}</a> : <NoBreak text={p.text} />))}</li>
         ))
       }
     </ul>
   </section>
 
-  <section id="experience" aria-labelledby="experience-title">
+  <section aria-labelledby="experience-title">
     <h2 id="experience-title">Experience</h2>
     <div>
       {

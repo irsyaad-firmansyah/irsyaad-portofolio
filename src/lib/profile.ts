@@ -67,10 +67,11 @@ function load() {
     const m = line.match(/^- ([^:]+):\s*(.+)$/);
     if (m) fields[m[1].trim()] = m[2].trim();
   }
-  for (const key of ['Name', 'Role', 'Location', 'LinkedIn']) {
+  for (const key of ['Name', 'Role', 'Location', 'LinkedIn', 'Email']) {
     if (!fields[key]) fail(`kolom "${key}" tidak ada`);
   }
   if (!fields['LinkedIn'].startsWith('https://')) fail('LinkedIn harus diawali https://');
+  if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(fields['Email'])) fail('Email tidak valid');
 
   const profile = {
     fields,

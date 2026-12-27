@@ -5,6 +5,7 @@
 - Role: Developer
 - Location: Yogyakarta, Indonesia
 - LinkedIn: https://www.linkedin.com/in/irsyaad-firmansyah-492020205/
+- Email: firmansyahirsyaad@gmail.com
 - Languages: Indonesian (native), English
 
 ## Intro
