@@ -31,7 +31,7 @@ One server's clock had fallen well behind because time sync had been off. After 
 
 Istio protects connections between services with certificates, and each certificate has a start time and an end time. It uses mutual TLS: both sides show a certificate before they exchange any data. To a server whose clock is behind, a new certificate looks like it is not valid yet, so the connection is refused.
 
-Refusing a certificate that is not valid yet is the correct behavior. The fix is to correct the clock, not to turn the check off.
+Istio was right to refuse it. The clock had to be corrected, and the check stayed on.
 
 ## The fix
 

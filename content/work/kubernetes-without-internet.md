@@ -1,6 +1,6 @@
 ---
 title: Installing Kubernetes without internet access
-summary: How to install Kubernetes on servers that are cut off from the internet, and why the same path should be used even when the internet is there.
+summary: I worked on installs for servers that are cut off from the internet, and fixed a registry that needed its own image to start.
 tools: [Kubernetes, Container images, Local registry]
 order: 6
 draft: false
@@ -21,11 +21,19 @@ The same path is worth using even when the internet is available. Then there is 
 
 ## What I did
 
-As part of a team, I worked on installs like this: adjusting the steps, testing them and finding out why they failed.
+As part of a team, I worked on the install steps. I pointed the images to the local registry, ran test installs and tracked down why they failed.
+
+## What went wrong, and the fixes
+
+**The registry could not start itself.** During a test, the images filled the disk of the server that held the registry. Kubernetes stopped the apps on that server to free up space, the registry included, and removed images that were no longer in use. One of them was the registry's own image. When the registry tried to start again, it had to pull that image from itself.
+
+I copied the missing image over from another server, and the registry started. Then I moved its data to a separate disk, so a full registry no longer affects the other apps on that server.
+
+**A version nobody had prepared.** One add-on asked for its default version, but the registry held a different one, so it could not start. The fix was to pin the version, so the install only asks for what was prepared.
 
 ## Two things to think through
 
-**What comes first.** A new server needs a few basic programs before it can use the local registry at all. So the basic programs are copied straight to the server, and the images are pulled after that.
+**What comes first.** A new server needs a few basic programs before it can use the local registry at all. So the basic programs are copied straight to the server, and the images are pulled after that. The registry's own image belongs in that first group.
 
 **Fail early.** Check that every file is there before touching any server. A message that says "this file is missing" is much easier to deal with than an install that stops halfway.
 
