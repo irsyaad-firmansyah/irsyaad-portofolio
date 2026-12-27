@@ -36,7 +36,7 @@ Links in [text](projects/slug) point to project pages.
 
 ### Developer, Labs247
 
-June 2024 to present. I work on on-premise Kubernetes clusters for data and machine learning: single sign-on, networking, job scheduling, the data lakehouse and ML pipelines.
+June 2024 to present. I maintain on-premise Kubernetes clusters for data and machine learning, including single sign-on, networking, job scheduling, the data lakehouse and ML pipelines.
 
 ### DevOps apprentice, Dua Empat Tujuh (SOLUSI247)
 
