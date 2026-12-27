@@ -1,8 +1,9 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Article from '../../components/Article.astro';
 import { url } from '../../site';
-import { getPublishedProjects } from '../../lib/content';
+import { getPublishedProjects, getPublishedWork } from '../../lib/content';
 
 export async function getStaticPaths() {
   const projects = await getPublishedProjects();
@@ -12,21 +13,21 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { Content } = await render(project);
 const d = project.data;
-const back = project.id === 'wfh-request-bot' ? '#side-project' : '#other-work';
+// Halaman proyek menautkan ke studi kasus pertama.
+const [first] = await getPublishedWork();
 ---
 
 <Base title={`${d.title}, a project by Irsyaad Firmansyah`} description={d.summary} og={`projects/${project.id}`}>
-  <article class="wrap page">
-    <p class="back"><a href={url(back)}>Back to the home page</a></p>
-    <h1>{d.title}</h1>
-    <p class="summary">{d.summary}</p>
-    <dl class="facts">
-      <div><dt>Type</dt><dd>{d.type}</dd></div>
-      <div><dt>Status</dt><dd>{d.status}</dd></div>
-      <div><dt>Stack</dt><dd>{d.stack.join(', ')}</dd></div>
-    </dl>
-    <div class="body">
-      <Content />
-    </div>
-  </article>
+  <Article
+    title={d.title}
+    summary={d.summary}
+    facts={[
+      { label: 'Type', value: d.type },
+      { label: 'Status', value: d.status },
+      { label: 'Stack', value: d.stack.join(', ') },
+    ]}
+    next={{ title: first.data.title, href: url(`work/${first.id}/`) }}
+  >
+    <Content />
+  </Article>
 </Base>

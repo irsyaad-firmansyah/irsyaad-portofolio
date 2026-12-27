@@ -2,7 +2,7 @@
 title: Single sign-on on a shared gateway
 summary: I set up login checks at a shared gateway, so each service gets the right login rule without affecting the others.
 tools: [Keycloak, oauth2-proxy, Istio, Kubernetes]
-order: 1
+order: 2
 draft: false
 references:
   - title: Istio documentation, RequestAuthentication

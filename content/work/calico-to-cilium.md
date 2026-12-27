@@ -2,7 +2,7 @@
 title: Moving cluster networking from Calico to Cilium
 summary: After the team moved cluster networking from Calico to Cilium, I adjusted the setup and found out why some rules behaved differently.
 tools: [Cilium, Hubble, Calico, Istio, Kubernetes]
-order: 3
+order: 4
 draft: false
 references:
   - title: Cilium documentation, Layer 3 policies

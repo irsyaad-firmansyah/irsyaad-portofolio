@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Article from '../../components/Article.astro';
 import SsoDiagram from '../../components/SsoDiagram.astro';
 import QueueDiagram from '../../components/QueueDiagram.astro';
 import { url } from '../../site';
@@ -8,10 +9,11 @@ import { getPublishedWork } from '../../lib/content';
 
 export async function getStaticPaths() {
   const work = await getPublishedWork();
-  return work.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  // Studi kasus terakhir menautkan kembali ke yang pertama.
+  return work.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: work[(i + 1) % work.length] } }));
 }
 
-const { entry } = Astro.props;
+const { entry, next } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 
@@ -20,33 +22,14 @@ const Diagram = { 'single-sign-on': SsoDiagram, 'kueue-and-keda': QueueDiagram }
 ---
 
 <Base title={`${d.title}, a case study by Irsyaad Firmansyah`} description={d.summary} og={`work/${entry.id}`}>
-  <article class="wrap page">
-    <p class="back"><a href={url('#case-studies')}>Back to all case studies</a></p>
-    <h1>{d.title}</h1>
-    <p class="summary">{d.summary}</p>
-    <dl class="facts">
-      <div><dt>Tools</dt><dd>{d.tools.join(', ')}</dd></div>
-    </dl>
-
+  <Article
+    title={d.title}
+    summary={d.summary}
+    facts={[{ label: 'Tools', value: d.tools.join(', ') }]}
+    references={d.references}
+    next={{ title: next.data.title, href: url(`work/${next.id}/`) }}
+  >
     {Diagram && <Diagram />}
-
-    <div class="body">
-      <Content />
-    </div>
-
-    {
-      d.references.length > 0 && (
-        <section class="refs" aria-labelledby="refs-title">
-          <h2 id="refs-title">References</h2>
-          <ul>
-            {d.references.map((r) => (
-              <li>
-                <a href={r.url}>{r.title}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-  </article>
+    <Content />
+  </Article>
 </Base>

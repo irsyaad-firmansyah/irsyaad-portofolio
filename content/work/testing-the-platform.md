@@ -2,7 +2,7 @@
 title: Running is not the same as working
 summary: Automated tests that check whether platform services actually work for users, not only whether they are running.
 tools: [Ansible, Kubernetes]
-order: 2
+order: 3
 draft: false
 references:
   - title: Kubernetes documentation, Pod Lifecycle

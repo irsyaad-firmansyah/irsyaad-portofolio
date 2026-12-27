@@ -1,53 +1,43 @@
 ---
+// Halaman utama: nama besar dan jabatan. Halaman lain: nama kecil sebagai link pulang.
+import Controls from './Controls.astro';
 import { url } from '../site';
 import { getProfile } from '../lib/profile';
+
+interface Props {
+  home?: boolean;
+}
+const { home = false } = Astro.props;
 const { fields } = getProfile();
 ---
 
-<header class="wrap site-header">
-  <a class="name" href={url()}>{fields['Name']}</a>
-  <nav aria-label="Main">
-    <ul>
-      <li><a href={url('#case-studies')}>Case studies</a></li>
-      <li><a href={url('#work')}>Work</a></li>
-      <li><a href={url('#contact')}>Contact</a></li>
-    </ul>
-  </nav>
-</header>
+<div class="top">
+  {
+    home ? (
+      <div>
+        <h1>{fields['Name']}</h1>
+        <p class="soft">
+          {fields['Role']} in {fields['Location']}
+        </p>
+      </div>
+    ) : (
+      <p class="home">
+        <a href={url()}>{fields['Name']}</a>
+      </p>
+    )
+  }
+  <Controls />
+</div>
 
 <style>
-  .site-header {
+  .top {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
     justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    padding-top: 1.25rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--line);
+    align-items: flex-start;
+    gap: 24px;
   }
-  .name {
+  .home {
     font-weight: 600;
-    font-stretch: 115%;
-    text-decoration: none;
-  }
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  li + li {
-    margin-top: 0;
-  }
-  nav a {
-    text-decoration-color: transparent;
-  }
-  nav a:hover,
-  nav a:focus-visible {
-    text-decoration-color: var(--cable);
-    background: none;
+    padding-top: 10px;
   }
 </style>

@@ -16,11 +16,16 @@
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/sitemap": "^3.7.8",
-    "@fontsource-variable/archivo": "^6.0.1",
-    "@fontsource/archivo": "^5.3.1",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.5.3",
     "satori": "^0.67.1",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   }
 }

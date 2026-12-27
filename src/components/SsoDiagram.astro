@@ -2,17 +2,17 @@
 // Diagram generik, bukan topologi asli. Pembaca layar membaca figcaption.
 ---
 
-<figure class="diagram">
+<figure>
   <div class="flow" aria-hidden="true">
-    <div class="box">User</div>
-    <div class="arrow">request</div>
-    <div class="box strong">Gateway</div>
-    <div class="side">
-      <div class="arrow vertical">checks login</div>
-      <div class="box">Login service</div>
-    </div>
-    <div class="arrow">allowed</div>
-    <div class="box">Apps</div>
+    <p class="node">User</p>
+    <p class="down">request</p>
+    <p class="row">
+      <span class="node">Gateway</span>
+      <span class="side">checks login</span>
+      <span class="node">Login service</span>
+    </p>
+    <p class="down">allowed</p>
+    <p class="node">Apps</p>
   </div>
   <figcaption>
     A request from the user goes to the gateway first. The gateway asks the login service whether the user is
@@ -21,59 +21,42 @@
 </figure>
 
 <style>
-  .diagram {
-    margin: 2rem 0 2.5rem;
-    max-width: var(--measure);
+  figure {
+    margin: 32px 0;
   }
-  .flow {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr auto 1fr;
-    grid-template-rows: auto auto;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .box {
-    border: 2px solid var(--ink);
-    padding: 0.6rem 0.5rem;
-    text-align: center;
+  .node {
     font-weight: 600;
-    background: var(--paper);
   }
-  .strong {
-    border-left: 0.5rem solid var(--cable);
+  .down {
+    margin-left: 8px;
+    padding: 6px 0 6px 16px;
+    border-left: 2px solid var(--c);
+    color: var(--soft);
+    font-size: 16px;
   }
-  .arrow {
-    font-size: 0.85em;
-    color: var(--slate);
-    text-align: center;
-  }
-  .arrow::after {
-    content: ' \2192';
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
   }
   .side {
-    grid-column: 3;
-    grid-row: 2;
-    display: grid;
-    gap: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--soft);
+    font-size: 16px;
   }
-  .arrow.vertical::after {
-    content: ' \2193';
+  .side::before,
+  .side::after {
+    content: '';
+    width: 24px;
+    height: 2px;
+    background: var(--c);
   }
   figcaption {
-    margin-top: 1rem;
-    color: var(--slate);
-    font-size: 0.95em;
-  }
-  @media (max-width: 40rem) {
-    .flow {
-      grid-template-columns: 1fr;
-    }
-    .side {
-      grid-column: 1;
-      grid-row: auto;
-    }
-    .arrow::after {
-      content: ' \2193';
-    }
+    margin-top: 16px;
+    color: var(--soft);
+    font-size: 16px;
   }
 </style>
